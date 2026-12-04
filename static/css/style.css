@@ -10,6 +10,7 @@
 
 html, body {
     touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
     overscroll-behavior-y: none;
 }
 
@@ -18,7 +19,7 @@ body {
     background: #f4f6f2;
     color: #26352e;
     min-height: 100vh;
-    padding-bottom: 86px; /* Chừa không gian cho Bottom Nav */
+    padding-bottom: calc(108px + env(safe-area-inset-bottom)); /* Chừa không gian cho Bottom Nav + thanh ngang iPhone */
 }
 
 [hidden] {
@@ -730,6 +731,7 @@ body {
     padding: 20px;
     background: rgba(24, 38, 31, 0.48);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     animation: modalFadeIn 0.18s ease-out;
 }
 
@@ -883,9 +885,10 @@ body {
     box-shadow: 0 -4px 18px rgba(24, 38, 31, 0.06);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
     max-width: 600px;
     margin: 0 auto;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    padding: 10px 12px calc(20px + env(safe-area-inset-bottom));
 }
 
 .bottom-nav-item {
@@ -895,13 +898,17 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 6px 4px;
-    border-radius: 12px;
+    gap: 5px;
+    padding: 9px 6px;
+    border-radius: 14px;
     cursor: pointer;
     font-family: inherit;
     color: #7c8a80;
     transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bottom-nav-item:active {
+    background: #f0f5f2;
 }
 
 .bottom-nav-item.active {
@@ -911,12 +918,13 @@ body {
 }
 
 .bottom-nav-icon {
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1.1;
 }
 
 .bottom-nav-label {
-    font-size: 12px;
+    font-size: 13px;
+    letter-spacing: 0.2px;
 }
 
 @media (max-width: 380px) {
