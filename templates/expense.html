@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiêu - Đà Lạt Trip{% endblock %}
+
+{% block content %}
+
+    <header class="page-header">
+        <a href="{{ url_for('index') }}" class="back-link">← Dashboard</a>
+
+        <p class="subtitle">MY TRAVEL JOURNEY</p>
+        <h1>Chi tiêu chuyến đi 💰</h1>
+        <p class="description">Quản lý ngân sách và chi tiêu từng ngày</p>
+    </header>
+
+    <!-- Tổng quan ngân sách -->
+    <section class="budget-card">
+        <span>NGÂN SÁCH</span>
+        <h2 id="budget-total">0₫</h2>
+        <div class="budget-row">
+            <div>Đã chi (thực tế)<strong id="budget-spent">0₫</strong></div>
+            <div>Còn lại<strong id="budget-remaining">0₫</strong></div>
+        </div>
+        <!-- Ghi chú tiền cọc -->
+        <div id="budget-note" class="budget-note" hidden></div>
+    </section>
+
+    <!-- 2 nút cố định -->
+    <div class="fixed-actions">
+        <button type="button" class="fixed-btn primary" onclick="focusExpenseForm()">
+            ➕ Thêm chi tiêu
+        </button>
+        <button type="button" class="fixed-btn secondary" onclick="setBudget()">
+            💰 Đặt ngân sách
+        </button>
+    </div>
+
+    <!-- Danh sách mục cố định & các ngày -->
+    <section class="day-section">
+        <h2>Phân bổ chi tiêu</h2>
+        <p class="section-description">Chọn mục cố định hoặc từng ngày để xem chi tiết</p>
+        <div id="expense-day-list" class="day-list"></div>
+    </section>
+
+    <!-- Chi tiết mục đang chọn -->
+    <section class="activity-section">
+        <div class="section-heading">
+            <div>
+                <h2 id="expense-day-title">Chi tiết</h2>
+                <p id="expense-day-subtitle">—</p>
+            </div>
+        </div>
+
+        <div id="expense-list"></div>
+
+        <!-- Form thêm chi tiêu (tự đổi theo mục đang chọn: Cố định hoặc Ngày) -->
+        <div class="activity-form" id="expense-form-section">
+            <h3 id="expense-form-title">Thêm chi tiêu</h3>
+
+            <!-- Form cho Ngày 1, Ngày 2... -->
+            <div id="form-flexible">
+                <label for="flex-name">Nội dung</label>
+                <input type="text" id="flex-name" placeholder="VD: Ăn sáng, Cà phê...">
+
+                <label for="flex-amount">Số tiền (₫)</label>
+                <input type="number" id="flex-amount" placeholder="0" min="0">
+
+                <button type="button" class="save-button" onclick="addFlexible()">
+                    + Thêm chi tiêu
+                </button>
+            </div>
+
+            <!-- Form cho Chi phí cố định -->
+            <div id="form-fixed" hidden>
+                <label for="fix-category">Loại chi tiêu (Cọc 50%)</label>
+                <select id="fix-category" class="form-select">
+                    <option value="hotel">Khách sạn</option>
+                    <option value="transport">Di chuyển (Xe/Vé máy bay)</option>
+                    <option value="other">Khác (Trả 100%)</option>
+                </select>
+
+                <label for="fix-name">Nội dung chi tiết</label>
+                <input type="text" id="fix-name" placeholder="VD: Đặt phòng Mimoza...">
+
+                <label for="fix-amount">Tổng số tiền (₫)</label>
+                <input type="number" id="fix-amount" placeholder="0" min="0">
+
+                <button type="button" class="save-button" onclick="addFixed()">
+                    + Thêm chi phí cố định
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- POP-UP THÔNG BÁO / XÁC NHẬN / NHẬP NGÂN SÁCH -->
+    <div id="expense-modal-backdrop" class="modal-backdrop" hidden>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+            <div id="expense-modal-badge" class="modal-badge">💰</div>
+            <h3 id="expense-modal-title" class="modal-title">Thông báo</h3>
+            <p id="expense-modal-message" class="modal-message"></p>
+            <div id="expense-modal-input-wrap" style="margin-bottom: 16px;" hidden>
+                <input
+                    type="number"
+                    id="expense-modal-input"
+                    min="0"
+                    placeholder="Nhập số tiền (₫)..."
+                    style="width:100%; padding:12px; border:1px solid #dfe7e0; border-radius:10px; font-size:14px; font-family:inherit; outline:none;"
+                >
+            </div>
+            <div id="expense-modal-actions" class="modal-actions"></div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script id="trip-data" type="application/json">
+    {
+        "start_date": "{{ start_date }}",
+        "end_date": "{{ end_date }}",
+        "total_days": {{ total_days }}
+    }
+    </script>
+
+    <script>
+        (() => {
+            const data = JSON.parse(document.getElementById('trip-data').textContent);
+            window.START_DATE = data.start_date;
+            window.END_DATE   = data.end_date;
+        })();
+    </script>
+    <script src="{{ url_for('static', filename='js/expense.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Đà Lạt Trip{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div>
+            <p class="subtitle">MY TRAVEL JOURNEY</p>
+            <h1>Đà Lạt Trip 🌲</h1>
+            <p class="description">
+                Lên kế hoạch cho chuyến đi của bạn
+            </p>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="calendar-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Lịch trình chuyến đi</h2>
+                    <p>Chọn ngày đi và ngày trở về</p>
+                </div>
+                <span class="year">2027</span>
+            </div>
+
+            <div class="calendar-card">
+
+                <div class="calendar-header calendar-header--3col">
+                    <h3 class="calendar-month-vi">Tháng 01</h3>
+
+                    <button
+                        type="button"
+                        id="calendar-lock-btn"
+                        class="lock-pill-btn"
+                        onclick="toggleCalendarLock()"
+                        aria-pressed="false"
+                    >
+                        <span id="lock-icon" class="lock-pill-icon">🔓</span>
+                        <span id="lock-text" class="lock-pill-text">Chưa khóa</span>
+                    </button>
+
+                    <span class="calendar-month-en">January</span>
+                </div>
+
+                <div class="calendar-weekdays">
+                    <span>T2</span>
+                    <span>T3</span>
+                    <span>T4</span>
+                    <span>T5</span>
+                    <span>T6</span>
+                    <span>T7</span>
+                    <span>CN</span>
+                </div>
+
+                <div id="calendar-days" class="calendar-days"></div>
+
+                <div class="calendar-legend">
+                    <span><i class="dot start"></i> Ngày đi</span>
+                    <span><i class="dot end"></i> Ngày về</span>
+                    <span><i class="dot between"></i> Trong chuyến đi</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="trip-info">
+
+            <div class="date-box">
+                <span>NGÀY KHỞI HÀNH</span>
+                <strong id="start-date">Chưa chọn</strong>
+            </div>
+
+            <div class="date-box">
+                <span>NGÀY TRỞ VỀ</span>
+                <strong id="end-date">Chưa chọn</strong>
+            </div>
+
+            <div class="duration-box">
+                <div>
+                    <span>Tổng thời gian chuyến đi</span>
+                    <h2 id="total-days">0 ngày</h2>
+                </div>
+                <span class="duration-icon">🗓️</span>
+            </div>
+
+        </section>
+
+        <section class="navigation-section">
+
+            <h2>Quản lý chuyến đi</h2>
+            <p>Chọn chức năng bạn muốn sử dụng</p>
+
+            <div class="navigation-buttons">
+
+                <button type="button" class="nav-button expense-button" onclick="openExpense()">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-content">
+                        <strong>Chi tiêu</strong>
+                        <small>Quản lý ngân sách chuyến đi</small>
+                    </span>
+                    <span class="arrow">›</span>
+                </button>
+
+                <button type="button" class="nav-button timeline-button" onclick="openTimeline()">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-content">
+                        <strong>Timeline</strong>
+                        <small>Quản lý lịch trình từng ngày</small>
+                    </span>
+                    <span class="arrow">›</span>
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- POP-UP THÔNG BÁO & XÁC NHẬN -->
+    <div id="app-modal-backdrop" class="modal-backdrop" hidden>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div id="modal-badge" class="modal-badge">⚠️</div>
+            <h3 id="modal-title" class="modal-title">Thông báo</h3>
+            <p id="modal-message" class="modal-message"></p>
+            <div id="modal-actions" class="modal-actions"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Đà Lạt Trip © 2027</p>
+        <span>Made with ♥</span>
+    </footer>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

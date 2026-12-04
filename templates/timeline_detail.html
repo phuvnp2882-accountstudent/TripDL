@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Ngày {{ day }} - Đà Lạt Trip{% endblock %}
+
+{% block content %}
+
+    <header class="page-header">
+
+        <a href="{{ url_for('timeline', start=start_date, end=end_date) }}"
+           class="back-link">
+            ← Danh sách ngày
+        </a>
+
+        <p class="subtitle">MY TRAVEL JOURNEY</p>
+
+        <h1>Ngày {{ day }}</h1>
+
+        <p class="description">
+            Lịch trình ngày {{ day }} · {{ current_date }}
+        </p>
+
+    </header>
+
+    <section class="trip-summary">
+        <span>LỊCH TRÌNH TRONG NGÀY</span>
+        <h2>{{ current_date }}</h2>
+        <p>Ngày {{ day }} / {{ total_days }}</p>
+    </section>
+
+    <section class="activity-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Danh sách hoạt động</h2>
+                <p>Thêm các địa điểm muốn ghé thăm</p>
+            </div>
+        </div>
+
+        <div id="activity-list"></div>
+
+        <div class="activity-form">
+
+            <h3 id="form-title">Thêm hoạt động</h3>
+
+            <label for="start-time">Thời gian xuất phát</label>
+            <input type="text" id="start-time" inputmode="numeric" maxlength="5" placeholder="07:00">
+
+            <label for="end-time">Thời gian kết thúc</label>
+            <input type="text" id="end-time" inputmode="numeric" maxlength="5" placeholder="09:30">
+
+            <label for="location">Địa điểm</label>
+            <input type="text" id="location" placeholder="Nhập tên địa điểm...">
+
+            <button type="button" id="save-activity" class="save-button" aria-label="Thêm hoạt động" title="Thêm hoạt động">
+                ➕
+            </button>
+
+            <button type="button" id="cancel-edit" class="cancel-button" hidden>
+                Hủy chỉnh sửa
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- POP-UP XÁC NHẬN SỬA / XÓA -->
+    <div id="detail-modal-backdrop" class="modal-backdrop" hidden>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+            <div id="detail-modal-badge" class="modal-badge">✏️</div>
+            <h3 id="detail-modal-title" class="modal-title">Xác nhận</h3>
+            <p id="detail-modal-message" class="modal-message"></p>
+            <div id="detail-modal-actions" class="modal-actions"></div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script id="trip-data" type="application/json">
+    {
+        "day": {{ day }},
+        "start_date": "{{ start_date }}",
+        "end_date": "{{ end_date }}"
+    }
+    </script>
+
+    <script>
+        (() => {
+            const data = JSON.parse(document.getElementById('trip-data').textContent);
+            window.DAY_NUMBER = data.day;
+            window.START_DATE = data.start_date;
+            window.END_DATE   = data.end_date;
+
+            const d = new Date(window.START_DATE + "T12:00:00");
+            d.setDate(d.getDate() + window.DAY_NUMBER - 1);
+            window.CURRENT_DATE =
+                `${d.getFullYear()}-` +
+                `${String(d.getMonth() + 1).padStart(2, "0")}-` +
+                `${String(d.getDate()).padStart(2, "0")}`;
+        })();
+    </script>
+    <script src="{{ url_for('static', filename='js/timeline_detail.js') }}"></script>
+{% endblock %}

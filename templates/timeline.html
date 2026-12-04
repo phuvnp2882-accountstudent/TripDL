@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Lịch trình - Đà Lạt Trip{% endblock %}
+
+{% block content %}
+
+    <header class="page-header">
+        <a href="{{ url_for('index') }}" class="back-link">← Dashboard</a>
+
+        <p class="subtitle">MY TRAVEL JOURNEY</p>
+        <h1>Lịch trình chuyến đi</h1>
+        <p class="description">
+            Chọn ngày để xem và quản lý lịch trình
+        </p>
+    </header>
+
+    <section class="trip-summary">
+        <span>THỜI GIAN CHUYẾN ĐI</span>
+
+        <h2>
+            {{ start_date[8:10] }}/{{ start_date[5:7] }}
+            –
+            {{ end_date[8:10] }}/{{ end_date[5:7] }}/2027
+        </h2>
+
+        <p>Tổng cộng {{ total_days }} ngày</p>
+    </section>
+
+    <section class="day-section">
+
+        <h2>Các ngày trong chuyến đi</h2>
+
+        <p class="section-description">
+            Chọn một ngày để xem Timeline chi tiết
+        </p>
+
+        <div id="day-list" class="day-list"></div>
+
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+    <!-- Chuyển biến Jinja vào thẻ JSON để VS Code không báo lỗi cú pháp -->
+    <script id="trip-data" type="application/json">
+    {
+        "start_date": "{{ start_date }}",
+        "end_date": "{{ end_date }}",
+        "total_days": {{ total_days }}
+    }
+    </script>
+    
+    <script>
+        const data = JSON.parse(document.getElementById('trip-data').textContent);
+        const START_DATE = data.start_date;
+        const END_DATE   = data.end_date;
+        const TOTAL_DAYS = data.total_days; // Lúc này đã là Number
+    </script>
+    <script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% endblock %}
