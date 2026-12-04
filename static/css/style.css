@@ -5,6 +5,12 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
 }
 
 body {
@@ -12,6 +18,7 @@ body {
     background: #f4f6f2;
     color: #26352e;
     min-height: 100vh;
+    padding-bottom: 86px; /* Chừa không gian cho Bottom Nav */
 }
 
 [hidden] {
@@ -25,7 +32,7 @@ body {
 }
 
 /* =========================================================
-2. HEADER
+2. HEADER & BACK BUTTON
    ========================================================= */
 .header {
     background: #315c46;
@@ -71,20 +78,6 @@ body {
     color: #87918a;
 }
 
-.back-link {
-    display: inline-block;
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: inherit;
-    cursor: pointer;
-    text-decoration: none;
-    color: #315c46;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 18px;
-}
-
 /* =========================================================
 3. SECTION HEADING
    ========================================================= */
@@ -96,7 +89,6 @@ body {
 }
 
 .section-heading h2,
-.navigation-section h2,
 .day-section h2 {
     font-size: 19px;
     margin-bottom: 6px;
@@ -104,7 +96,6 @@ body {
 }
 
 .section-heading p,
-.navigation-section > p,
 .section-description {
     color: #87918a;
     font-size: 13px;
@@ -126,18 +117,12 @@ body {
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
 
-.calendar-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 22px;
-}
-
 .calendar-header--3col {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 8px;
+    margin-bottom: 22px;
 }
 
 .calendar-month-vi {
@@ -158,7 +143,6 @@ body {
     font-size: 13px;
 }
 
-/* Nút ổ khóa ở giữa header lịch */
 .lock-pill-btn {
     justify-self: center;
     display: inline-flex;
@@ -240,7 +224,7 @@ body {
     background: transparent;
     border-radius: 10px;
     height: 42px;
-    font-size: 14px;
+    font-size: 15px;
     color: #34443a;
     cursor: pointer;
     font-family: inherit;
@@ -310,7 +294,7 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin: 20px 0 30px;
+    margin: 20px 0 24px;
 }
 
 .date-box,
@@ -375,77 +359,7 @@ body {
 }
 
 /* =========================================================
-6. NAVIGATION BUTTONS
-   ========================================================= */
-.navigation-section {
-    margin-bottom: 30px;
-}
-
-.navigation-section > p {
-    margin-bottom: 15px;
-}
-
-.navigation-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-}
-
-.nav-button {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    border: none;
-    border-radius: 15px;
-    padding: 18px;
-    cursor: pointer;
-    text-align: left;
-    transition: 0.2s;
-    font-family: inherit;
-}
-
-.nav-button:hover {
-    transform: translateY(-2px);
-}
-
-.expense-button {
-    background: #315c46;
-    color: white;
-}
-
-.timeline-button {
-    background: white;
-    color: #315c46;
-    border: 1px solid #e5ebe6;
-}
-
-.nav-icon {
-    font-size: 27px;
-    margin-right: 15px;
-}
-
-.nav-content {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-}
-
-.nav-content strong {
-    font-size: 16px;
-}
-
-.nav-content small {
-    font-size: 12px;
-    opacity: 0.75;
-}
-
-.arrow {
-    font-size: 27px;
-}
-
-/* =========================================================
-7. DAY LIST
+6. DAY LIST
    ========================================================= */
 .day-section {
     margin-bottom: 30px;
@@ -508,7 +422,7 @@ body {
 
 .day-content strong {
     color: #315c46;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .day-content small {
@@ -529,7 +443,7 @@ body {
 }
 
 /* =========================================================
-8. ACTIVITIES
+7. ACTIVITIES & SHARED ACTION BUTTONS
    ========================================================= */
 .activity-section {
     margin-bottom: 30px;
@@ -562,18 +476,26 @@ body {
     gap: 10px;
 }
 
-.activity-actions button {
+.btn-edit,
+.btn-delete {
     border: none;
-    background: #eaf1eb;
-    color: #315c46;
-    padding: 8px 15px;
+    padding: 7px 13px;
     border-radius: 8px;
     cursor: pointer;
     font-family: inherit;
     font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
-.activity-actions button:last-child {
+.btn-edit {
+    background: #eaf1eb;
+    color: #315c46;
+}
+
+.btn-delete {
     background: #fbeaea;
     color: #b94c4c;
 }
@@ -601,7 +523,7 @@ body {
 }
 
 /* =========================================================
-9. FORMS
+8. FORMS (FONT >= 16PX CHỐNG ZOOM TRÊN MOBILE)
    ========================================================= */
 .activity-form {
     background: white;
@@ -612,41 +534,43 @@ body {
 
 .activity-form h3 {
     color: #315c46;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .activity-form label {
     display: block;
     font-size: 13px;
-    margin: 15px 0 8px;
+    margin: 14px 0 8px;
     color: #59665d;
 }
 
-.activity-form input {
+.activity-form input,
+.form-select {
     width: 100%;
     padding: 12px;
     border: 1px solid #dfe7e0;
     border-radius: 9px;
     outline: none;
-    font-size: 14px;
+    font-size: 16px; /* Quan trọng: >=16px để Safari/Android không auto zoom */
     background: white;
     font-family: inherit;
 }
 
-.activity-form input:focus {
+.activity-form input:focus,
+.form-select:focus {
     border-color: #315c46;
 }
 
 .save-button,
 .cancel-button {
     width: 100%;
-    padding: 13px;
+    padding: 14px;
     border: none;
     border-radius: 10px;
     margin-top: 17px;
     background: #315c46;
     color: white;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     font-family: inherit;
@@ -658,12 +582,8 @@ body {
     margin-top: 10px;
 }
 
-.cancel-button[hidden] {
-    display: none;
-}
-
 /* =========================================================
-10. EXPENSE (MÀN CHI TIÊU)
+9. EXPENSE (MÀN CHI TIÊU)
    ========================================================= */
 .budget-card {
     background: #315c46;
@@ -695,6 +615,14 @@ body {
     display: block;
     font-size: 16px;
     margin-top: 4px;
+}
+
+.budget-note {
+    font-size: 11px;
+    color: #ffeeba;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .fixed-actions {
@@ -754,6 +682,23 @@ body {
     font-size: 12px;
 }
 
+.deposit-tag {
+    font-size: 11px;
+    color: #b97a1c;
+    margin-top: 4px;
+}
+
+.deposit-tag.paid {
+    color: #315c46;
+}
+
+.expense-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
 .expense-amount {
     color: #b94c4c;
     font-weight: bold;
@@ -761,84 +706,20 @@ body {
     white-space: nowrap;
 }
 
-/* =========================================================
-   BỔ SUNG CHO MÀN CHI TIÊU (TABS & BADGES)
-   ========================================================= */
-.budget-note {
-    font-size: 11px;
-    color: #ffeeba;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.expense-tabs {
+.expense-card-actions {
     display: flex;
-    gap: 10px;
-    margin-bottom: 15px;
+    gap: 6px;
 }
 
-.expense-tab {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid #dfe7e0;
-    border-radius: 10px;
-    background: white;
-    color: #59665d;
-    font-family: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.expense-tab.active {
-    background: #e5efe7;
-    border-color: #315c46;
-    color: #315c46;
-}
-
-.form-select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #dfe7e0;
-    border-radius: 9px;
-    outline: none;
-    font-size: 14px;
-    background: white;
-    font-family: inherit;
-    margin-bottom: 5px;
-}
-
-.form-select:focus {
-    border-color: #315c46;
-}
-
-.badge {
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-weight: bold;
-    margin-left: 6px;
-    vertical-align: middle;
-}
-
-.badge.fixed {
-    background: #e5efe7;
-    color: #315c46;
-}
-
-.badge.flex {
-    background: #fdf3e5;
-    color: #b97a1c;
+.expense-card-actions .btn-edit,
+.expense-card-actions .btn-delete {
+    padding: 5px 10px;
+    font-size: 12px;
 }
 
 /* =========================================================
-11. POP-UP MODAL
+10. POP-UP MODAL
    ========================================================= */
-.modal-backdrop[hidden] {
-    display: none;
-}
-
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -898,7 +779,39 @@ body {
     line-height: 1.55;
     color: #5c6b62;
     white-space: pre-line;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+}
+
+.modal-input-wrap {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.modal-input-wrap input {
+    width: 100%;
+    padding: 13px 36px 13px 14px;
+    border: 1.5px solid #cfe0d5;
+    border-radius: 12px;
+    font-size: 18px; /* >= 16px chống zoom */
+    font-weight: bold;
+    color: #315c46;
+    text-align: right;
+    outline: none;
+    font-family: inherit;
+}
+
+.modal-input-wrap input:focus {
+    border-color: #315c46;
+}
+
+.modal-input-suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7c8a80;
+    font-weight: bold;
+    font-size: 16px;
 }
 
 .modal-actions {
@@ -912,7 +825,7 @@ body {
     border-radius: 12px;
     border: none;
     font-family: inherit;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
     transition: 0.15s ease;
@@ -923,26 +836,14 @@ body {
     color: #4f5e55;
 }
 
-.modal-btn--ghost:hover {
-    background: #e2e8e4;
-}
-
 .modal-btn--primary {
     background: #315c46;
     color: #ffffff;
 }
 
-.modal-btn--primary:hover {
-    background: #264937;
-}
-
 .modal-btn--danger {
     background: #c44b4b;
     color: #ffffff;
-}
-
-.modal-btn--danger:hover {
-    background: #ab3c3c;
 }
 
 @keyframes modalFadeIn {
@@ -962,18 +863,60 @@ body {
 }
 
 /* =========================================================
-12. FOOTER & RESPONSIVE
+11. BOTTOM FOOTER NAVIGATION & CREDIT
    ========================================================= */
-footer {
+.app-credit {
     text-align: center;
-    padding: 20px 0;
+    padding: 10px 0 20px;
     color: #9aa39b;
     font-size: 11px;
 }
 
-footer span {
-    display: block;
-    margin-top: 5px;
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: #ffffff;
+    border-top: 1px solid #e2eae4;
+    box-shadow: 0 -4px 18px rgba(24, 38, 31, 0.06);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #7c8a80;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bottom-nav-item.active {
+    background: #e5efe7;
+    color: #315c46;
+    font-weight: bold;
+}
+
+.bottom-nav-icon {
+    font-size: 20px;
+    line-height: 1.1;
+}
+
+.bottom-nav-label {
+    font-size: 12px;
 }
 
 @media (max-width: 380px) {

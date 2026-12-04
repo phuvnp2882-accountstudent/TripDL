@@ -1,30 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Ngày {{ day }} - Đà Lạt Trip{% endblock %}
+{% block title %}{{ current_date[:5] }} - Đà Lạt Trip{% endblock %}
 
 {% block content %}
 
     <header class="page-header">
-
-        <a href="{{ url_for('timeline', start=start_date, end=end_date) }}"
-           class="back-link">
-            ← Danh sách ngày
-        </a>
-
         <p class="subtitle">MY TRAVEL JOURNEY</p>
 
-        <h1>Ngày {{ day }}</h1>
+        <h1>Ngày {{ current_date[:5] }}</h1>
 
         <p class="description">
-            Lịch trình ngày {{ day }} · {{ current_date }}
+            Lịch trình chi tiết · {{ current_date }}
         </p>
-
     </header>
 
     <section class="trip-summary">
         <span>LỊCH TRÌNH TRONG NGÀY</span>
         <h2>{{ current_date }}</h2>
-        <p>Ngày {{ day }} / {{ total_days }}</p>
+        <p>Chặng {{ day }} / {{ total_days }}</p>
     </section>
 
     <section class="activity-section">
@@ -38,7 +31,7 @@
 
         <div id="activity-list"></div>
 
-        <div class="activity-form">
+        <div class="activity-form" id="activity-form-box">
 
             <h3 id="form-title">Thêm hoạt động</h3>
 
@@ -51,8 +44,8 @@
             <label for="location">Địa điểm</label>
             <input type="text" id="location" placeholder="Nhập tên địa điểm...">
 
-            <button type="button" id="save-activity" class="save-button" aria-label="Thêm hoạt động" title="Thêm hoạt động">
-                ➕
+            <button type="button" id="save-activity" class="save-button">
+                ➕ Thêm hoạt động
             </button>
 
             <button type="button" id="cancel-edit" class="cancel-button" hidden>
@@ -62,16 +55,6 @@
         </div>
 
     </section>
-
-    <!-- POP-UP XÁC NHẬN SỬA / XÓA -->
-    <div id="detail-modal-backdrop" class="modal-backdrop" hidden>
-        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
-            <div id="detail-modal-badge" class="modal-badge">✏️</div>
-            <h3 id="detail-modal-title" class="modal-title">Xác nhận</h3>
-            <p id="detail-modal-message" class="modal-message"></p>
-            <div id="detail-modal-actions" class="modal-actions"></div>
-        </div>
-    </div>
 
 {% endblock %}
 

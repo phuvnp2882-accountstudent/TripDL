@@ -1,9 +1,9 @@
-const CACHE_VERSION = "dalat-trip-v1";
+const CACHE_VERSION = "dalat-trip-v2";
 
-// App shell: cache khi install để mở offline được
 const APP_SHELL = [
   "/",
   "/static/css/style.css",
+  "/static/js/modal.js",
   "/static/js/app.js",
   "/static/js/timeline.js",
   "/static/js/timeline_detail.js",
@@ -15,7 +15,6 @@ const APP_SHELL = [
   "/static/icons/icon-maskable-512.png"
 ];
 
-// ---------- INSTALL ----------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
@@ -23,7 +22,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// ---------- ACTIVATE ----------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -35,14 +33,10 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ---------- FETCH ----------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-
-  // Không cache request ngoài GET
   if (req.method !== "GET") return;
 
-  // HTML (navigation) → network-first, offline thì lấy cache "/"
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -56,13 +50,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets → cache-first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
 
       return fetch(req).then((res) => {
-        // Chỉ cache same-origin và response OK
         if (
           res.ok &&
           new URL(req.url).origin === self.location.origin

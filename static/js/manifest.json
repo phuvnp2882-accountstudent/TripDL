@@ -1,26 +1,20 @@
 {
-  "name": "Đà Lạt Trip Planner",
-  "short_name": "Đà Lạt Trip",
-  "description": "Lên kế hoạch chuyến đi Đà Lạt: lịch trình từng ngày và chi tiêu.",
-  "lang": "vi",
+  "name": "TIMELINE",
+  "short_name": "TIMELINE",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f4f6f2",
   "theme_color": "#315c46",
   "icons": [
     {
       "src": "/static/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "/static/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "/static/icons/icon-maskable-512.png",

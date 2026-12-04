@@ -5,8 +5,6 @@
 {% block content %}
 
     <header class="page-header">
-        <a href="{{ url_for('index') }}" class="back-link">← Dashboard</a>
-
         <p class="subtitle">MY TRAVEL JOURNEY</p>
         <h1>Chi tiêu chuyến đi 💰</h1>
         <p class="description">Quản lý ngân sách và chi tiêu từng ngày</p>
@@ -20,11 +18,11 @@
             <div>Đã chi (thực tế)<strong id="budget-spent">0₫</strong></div>
             <div>Còn lại<strong id="budget-remaining">0₫</strong></div>
         </div>
-        <!-- Ghi chú tiền cọc -->
+        <!-- Ghi chú tiền sau cọc -->
         <div id="budget-note" class="budget-note" hidden></div>
     </section>
 
-    <!-- 2 nút cố định -->
+    <!-- 2 nút thao tác nhanh -->
     <div class="fixed-actions">
         <button type="button" class="fixed-btn primary" onclick="focusExpenseForm()">
             ➕ Thêm chi tiêu
@@ -37,7 +35,7 @@
     <!-- Danh sách mục cố định & các ngày -->
     <section class="day-section">
         <h2>Phân bổ chi tiêu</h2>
-        <p class="section-description">Chọn mục cố định hoặc từng ngày để xem chi tiết</p>
+        <p class="section-description">Chọn chi phí cố định hoặc từng ngày để xem chi tiết</p>
         <div id="expense-day-list" class="day-list"></div>
     </section>
 
@@ -52,63 +50,58 @@
 
         <div id="expense-list"></div>
 
-        <!-- Form thêm chi tiêu (tự đổi theo mục đang chọn: Cố định hoặc Ngày) -->
+        <!-- Form thêm / sửa chi tiêu -->
         <div class="activity-form" id="expense-form-section">
             <h3 id="expense-form-title">Thêm chi tiêu</h3>
 
-            <!-- Form cho Ngày 1, Ngày 2... -->
+            <!-- Form cho từng ngày -->
             <div id="form-flexible">
                 <label for="flex-name">Nội dung</label>
                 <input type="text" id="flex-name" placeholder="VD: Ăn sáng, Cà phê...">
 
                 <label for="flex-amount">Số tiền (₫)</label>
-                <input type="number" id="flex-amount" placeholder="0" min="0">
+                <input type="text" id="flex-amount" inputmode="numeric" autocomplete="off" placeholder="0">
 
-                <button type="button" class="save-button" onclick="addFlexible()">
-                    + Thêm chi tiêu
+                <button type="button" id="flex-submit-btn" class="save-button" onclick="submitFlexible()">
+                    ➕ Thêm chi tiêu
+                </button>
+                <button type="button" id="flex-cancel-btn" class="cancel-button" onclick="cancelExpenseEdit()" hidden>
+                    Hủy chỉnh sửa
                 </button>
             </div>
 
             <!-- Form cho Chi phí cố định -->
             <div id="form-fixed" hidden>
-                <label for="fix-category">Loại chi tiêu (Cọc 50%)</label>
-                <select id="fix-category" class="form-select">
-                    <option value="hotel">Khách sạn</option>
-                    <option value="transport">Di chuyển (Xe/Vé máy bay)</option>
-                    <option value="other">Khác (Trả 100%)</option>
+                <label for="fix-deposit">Cần cọc trước (%)</label>
+                <select id="fix-deposit" class="form-select">
+                    <option value="0">0% (Chưa cọc / Thanh toán sau)</option>
+                    <option value="10">10%</option>
+                    <option value="20">20%</option>
+                    <option value="30">30%</option>
+                    <option value="40">40%</option>
+                    <option value="50" selected>50%</option>
+                    <option value="60">60%</option>
+                    <option value="70">70%</option>
+                    <option value="80">80%</option>
+                    <option value="90">90%</option>
+                    <option value="100">100% (Thanh toán đủ)</option>
                 </select>
 
                 <label for="fix-name">Nội dung chi tiết</label>
-                <input type="text" id="fix-name" placeholder="VD: Đặt phòng Mimoza...">
+                <input type="text" id="fix-name" placeholder="VD: Đặt phòng Mimoza, Vé xe...">
 
                 <label for="fix-amount">Tổng số tiền (₫)</label>
-                <input type="number" id="fix-amount" placeholder="0" min="0">
+                <input type="text" id="fix-amount" inputmode="numeric" autocomplete="off" placeholder="0">
 
-                <button type="button" class="save-button" onclick="addFixed()">
-                    + Thêm chi phí cố định
+                <button type="button" id="fix-submit-btn" class="save-button" onclick="submitFixed()">
+                    ➕ Thêm chi phí cố định
+                </button>
+                <button type="button" id="fix-cancel-btn" class="cancel-button" onclick="cancelExpenseEdit()" hidden>
+                    Hủy chỉnh sửa
                 </button>
             </div>
         </div>
     </section>
-
-    <!-- POP-UP THÔNG BÁO / XÁC NHẬN / NHẬP NGÂN SÁCH -->
-    <div id="expense-modal-backdrop" class="modal-backdrop" hidden>
-        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
-            <div id="expense-modal-badge" class="modal-badge">💰</div>
-            <h3 id="expense-modal-title" class="modal-title">Thông báo</h3>
-            <p id="expense-modal-message" class="modal-message"></p>
-            <div id="expense-modal-input-wrap" style="margin-bottom: 16px;" hidden>
-                <input
-                    type="number"
-                    id="expense-modal-input"
-                    min="0"
-                    placeholder="Nhập số tiền (₫)..."
-                    style="width:100%; padding:12px; border:1px solid #dfe7e0; border-radius:10px; font-size:14px; font-family:inherit; outline:none;"
-                >
-            </div>
-            <div id="expense-modal-actions" class="modal-actions"></div>
-        </div>
-    </div>
 
 {% endblock %}
 

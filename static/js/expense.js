@@ -6,20 +6,33 @@ const FIXED_KEY = 'expense_fixed';
 
 let budget = Number(localStorage.getItem('trip_budget') || 0);
 let currentTarget = ''; // 'fixed' hoặc 'YYYY-MM-DD'
+let editingExpenseIndex = -1;
 
-function formatMoney(n) { return Number(n).toLocaleString('vi-VN') + '₫'; }
-function parseDate(s) { return new Date(s + 'T12:00:00'); }
-function formatDateShort(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`; }
+function formatMoney(n) {
+    return Math.round(Number(n || 0)).toLocaleString('vi-VN') + '₫';
+}
 
-function isDepositItem(e) {
+function parseDate(s) {
+    return new Date(s + 'T12:00:00');
+}
+
+function formatDateShort(d) {
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// Tính tỉ lệ cọc (0 -> 100) tương thích cả dữ liệu cũ
+function getDepositPercent(e) {
     const type = e.type || 'flexible';
-    const category = e.category || 'other';
-    return type === 'fixed' && (category === 'hotel' || category === 'transport');
+    if (type !== 'fixed') return 100;
+    if (typeof e.depositPercent === 'number') return e.depositPercent;
+    const cat = e.category || 'other';
+    return (cat === 'hotel' || cat === 'transport') ? 50 : 100;
 }
 
 function calcActualExpense(e) {
     const amount = Number(e.amount || 0);
-    return isDepositItem(e) ? amount * 0.5 : amount;
+    const pct = getDepositPercent(e);
+    return amount * (pct / 100);
 }
 
 function getStorageKey(target) {
@@ -27,10 +40,13 @@ function getStorageKey(target) {
 }
 
 function getItems(target) {
-    return JSON.parse(localStorage.getItem(getStorageKey(target)) || '[]');
+    const raw = JSON.parse(localStorage.getItem(getStorageKey(target)) || '[]');
+    // Sắp xếp theo thời gian thực tế nhập vào (tăng dần)
+    return raw.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 }
 
 function setItems(target, arr) {
+    arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     localStorage.setItem(getStorageKey(target), JSON.stringify(arr));
 }
 
@@ -49,14 +65,11 @@ function getTripDays() {
     return days;
 }
 
-function getCategoryName(cat) {
-    if (cat === 'hotel') return 'Khách sạn';
-    if (cat === 'transport') return 'Di chuyển';
-    return 'Khác';
-}
-
 // Khởi tạo khi tải trang
 window.addEventListener('DOMContentLoaded', () => {
+    bindMoneyInput(document.getElementById('flex-amount'));
+    bindMoneyInput(document.getElementById('fix-amount'));
+
     renderBudget();
     renderExpenseTargets();
     const days = getTripDays();
@@ -67,15 +80,25 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// 1. Quản lý Ngân sách
-function setBudget() {
-    const input = prompt('Nhập ngân sách chuyến đi (₫):', budget || '');
-    if (input === null) return;
+// 1. Pop-up Đặt Ngân Sách
+async function setBudget() {
+    const res = await showModal({
+        icon: '💰',
+        variant: 'info',
+        title: 'Đặt ngân sách chuyến đi',
+        message: 'Nhập tổng số tiền dự kiến cho toàn bộ chuyến đi:',
+        inputMode: true,
+        inputValue: budget > 0 ? String(budget) : '',
+        inputPlaceholder: 'VD: 5.000.000',
+        buttons: [
+            { text: 'Hủy', value: false, variant: 'ghost' },
+            { text: 'Lưu ngân sách', value: true, variant: 'primary' }
+        ]
+    });
 
-    const val = Number(String(input).replace(/[^\d]/g, ''));
-    if (isNaN(val) || val < 0) { alert('Số tiền không hợp lệ'); return; }
+    if (!res || !res.confirmed) return;
 
-    budget = val;
+    budget = res.value;
     localStorage.setItem('trip_budget', String(budget));
     renderBudget();
 }
@@ -92,11 +115,10 @@ function renderBudget() {
 
     allLists.forEach(e => {
         const amount = Number(e.amount || 0);
-        if (isDepositItem(e)) {
-            totalSpent += amount * 0.5;
-            totalPending += amount * 0.5;
-        } else {
-            totalSpent += amount;
+        const actual = calcActualExpense(e);
+        totalSpent += actual;
+        if (amount > actual) {
+            totalPending += (amount - actual);
         }
     });
 
@@ -110,20 +132,19 @@ function renderBudget() {
 
     const noteEl = document.getElementById('budget-note');
     if (totalPending > 0) {
-        noteEl.innerHTML = `* Chưa bao gồm <strong>${formatMoney(totalPending)}</strong> tiền sau cọc.`;
+        noteEl.innerHTML = `* Chưa bao gồm <strong>${formatMoney(totalPending)}</strong> phần còn lại sau cọc.`;
         noteEl.hidden = false;
     } else {
         noteEl.hidden = true;
     }
 }
 
-// 2. Danh sách mục cố định & các ngày
+// 2. Danh sách mục cố định & các ngày (không ghi Ngày 1, Ngày 2)
 function renderExpenseTargets() {
     const days = getTripDays();
     const list = document.getElementById('expense-day-list');
     list.innerHTML = '';
 
-    // Mục cố định ngang hàng với Ngày 1, Ngày 2...
     const fixedItems = getItems('fixed');
     const fixedTotal = fixedItems.reduce((s, e) => s + calcActualExpense(e), 0);
 
@@ -137,17 +158,17 @@ function renderExpenseTargets() {
         <div class="day-number">📌</div>
         <div class="day-content">
             <strong>Chi phí cố định</strong>
-            <small>${fixedItems.length} khoản chi · Khách sạn, di chuyển</small>
+            <small>${fixedItems.length} khoản chi · Đặt trước / Cọc</small>
         </div>
         <div class="day-total">${formatMoney(fixedTotal)}</div>
     `;
     fixedBtn.addEventListener('click', () => selectExpenseTarget('fixed'));
     list.appendChild(fixedBtn);
 
-    // Các ngày trong chuyến đi
     days.forEach((ds, i) => {
         const dayExpenses = getItems(ds);
         const total = dayExpenses.reduce((s, e) => s + calcActualExpense(e), 0);
+        const dateLabel = formatDateShort(parseDate(ds));
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -158,7 +179,7 @@ function renderExpenseTargets() {
         btn.innerHTML = `
             <div class="day-number">${i + 1}</div>
             <div class="day-content">
-                <strong>Ngày ${i + 1} · ${formatDateShort(parseDate(ds))}</strong>
+                <strong>${dateLabel}</strong>
                 <small>${dayExpenses.length} khoản chi</small>
             </div>
             <div class="day-total">${formatMoney(total)}</div>
@@ -176,47 +197,62 @@ function updateSingleTargetTotal(target) {
         card.querySelector('.day-total').textContent = formatMoney(total);
         const small = card.querySelector('.day-content small');
         if (target === 'fixed') {
-            small.textContent = `${items.length} khoản chi · Khách sạn, di chuyển`;
+            small.textContent = `${items.length} khoản chi · Đặt trước / Cọc`;
         } else {
             small.textContent = `${items.length} khoản chi`;
         }
     }
 }
 
-function syncFormWithTarget(target) {
-    const isFixed = target === 'fixed';
+function resetExpenseFormUI() {
+    editingExpenseIndex = -1;
+    const isFixed = currentTarget === 'fixed';
+
+    document.getElementById('flex-name').value = '';
+    document.getElementById('flex-amount').value = '';
+    document.getElementById('flex-submit-btn').textContent = '➕ Thêm chi tiêu';
+    document.getElementById('flex-cancel-btn').hidden = true;
+
+    document.getElementById('fix-deposit').value = '50';
+    document.getElementById('fix-name').value = '';
+    document.getElementById('fix-amount').value = '';
+    document.getElementById('fix-submit-btn').textContent = '➕ Thêm chi phí cố định';
+    document.getElementById('fix-cancel-btn').hidden = true;
+
     document.getElementById('form-flexible').hidden = isFixed;
     document.getElementById('form-fixed').hidden = !isFixed;
 
-    const days = getTripDays();
-    const idx = days.indexOf(target);
     document.getElementById('expense-form-title').textContent = isFixed
         ? 'Thêm chi phí cố định'
-        : `Thêm chi tiêu · Ngày ${idx + 1}`;
+        : `Thêm chi tiêu · ${formatDateShort(parseDate(currentTarget))}`;
+}
+
+function cancelExpenseEdit() {
+    resetExpenseFormUI();
 }
 
 function selectExpenseTarget(target) {
     currentTarget = target;
-    const days = getTripDays();
+    editingExpenseIndex = -1;
 
     if (target === 'fixed') {
         document.getElementById('expense-day-title').textContent = 'Chi phí cố định';
         document.getElementById('expense-day-subtitle').textContent = 'Áp dụng cho toàn chuyến đi';
     } else {
-        const idx = days.indexOf(target);
-        document.getElementById('expense-day-title').textContent = `Chi tiêu ngày ${idx + 1}`;
-        document.getElementById('expense-day-subtitle').textContent = formatDateShort(parseDate(target));
+        const dateLabel = formatDateShort(parseDate(target));
+        document.getElementById('expense-day-title').textContent = `Chi tiêu · ${dateLabel}`;
+        document.getElementById('expense-day-subtitle').textContent = `Ngày ${dateLabel}`;
     }
 
     document.querySelectorAll('#expense-day-list .day-card').forEach(c => {
         c.classList.toggle('active', c.dataset.target === target);
     });
 
-    syncFormWithTarget(target);
+    resetExpenseFormUI();
     renderExpenseList();
 }
 
-// 3. Chi tiết các khoản chi của mục đang chọn
+// 3. Chi tiết các khoản chi (xếp theo thứ tự thời gian thực tế, có Sửa + Xóa)
 function renderExpenseList() {
     const list = document.getElementById('expense-list');
     list.innerHTML = '';
@@ -235,47 +271,60 @@ function renderExpenseList() {
 
     arr.forEach((e, i) => {
         const type = e.type || (currentTarget === 'fixed' ? 'fixed' : 'flexible');
-        const category = e.category || 'other';
-        const deposit = isDepositItem({ ...e, type, category });
-
-        let subText = currentTarget === 'fixed'
-            ? `Toàn chuyến đi • ${getCategoryName(category)}`
-            : formatDateShort(parseDate(currentTarget));
+        const depositPct = getDepositPercent({ ...e, type });
+        const actualPaid = calcActualExpense({ ...e, type });
+        const timeTag = e.timeLabel ? `🕒 ${e.timeLabel}` : formatDateShort(parseDate(currentTarget === 'fixed' ? START_DATE : currentTarget));
 
         let depositHtml = '';
-        if (deposit) {
-            depositHtml = `<div style="font-size: 11px; color: #b97a1c; margin-top: 4px;">
-                Đã cọc 50% (${formatMoney(e.amount * 0.5)})
-            </div>`;
+        if (type === 'fixed') {
+            if (depositPct === 0) {
+                depositHtml = `<div class="deposit-tag">Cọc 0% (Chưa thanh toán)</div>`;
+            } else if (depositPct === 100) {
+                depositHtml = `<div class="deposit-tag paid">Đã thanh toán 100%</div>`;
+            } else {
+                depositHtml = `<div class="deposit-tag">Đã cọc ${depositPct}% (${formatMoney(actualPaid)})</div>`;
+            }
         }
-
-        const badgeClass = type === 'fixed' ? 'fixed' : 'flex';
-        const badgeText = type === 'fixed' ? 'Cố định' : 'Linh động';
 
         const card = document.createElement('div');
         card.className = 'expense-card';
 
         card.innerHTML = `
             <div class="expense-info">
-                <strong>
-                    <span class="expense-name"></span>
-                    <span class="badge ${badgeClass}">${badgeText}</span>
-                </strong>
-                <small>${subText}</small>
+                <strong class="expense-name"></strong>
+                <small>${timeTag}</small>
                 ${depositHtml}
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div class="expense-right">
                 <span class="expense-amount">${formatMoney(e.amount)}</span>
-                <button type="button" data-del style="border:none; background:#fbeaea; color:#b94c4c; padding:6px 12px; border-radius:8px; cursor:pointer; font-family:inherit; font-size:12px;">Xóa</button>
+                <div class="expense-card-actions">
+                    <button type="button" class="btn-edit" data-edit>✏️ Sửa</button>
+                    <button type="button" class="btn-delete" data-del>🗑️ Xóa</button>
+                </div>
             </div>
         `;
         card.querySelector('.expense-name').textContent = e.name;
 
-        card.querySelector('[data-del]').addEventListener('click', () => {
-            if (!confirm('Xóa khoản chi này?')) return;
+        card.querySelector('[data-edit]').addEventListener('click', () => startEditExpense(i));
+
+        card.querySelector('[data-del]').addEventListener('click', async () => {
+            const confirmed = await showModal({
+                icon: '🗑️',
+                variant: 'danger',
+                title: 'Xóa khoản chi?',
+                message: `Bạn có chắc muốn xóa "${e.name}" (${formatMoney(e.amount)}) không?`,
+                buttons: [
+                    { text: 'Hủy', value: false, variant: 'ghost' },
+                    { text: 'Xóa', value: true, variant: 'danger' }
+                ]
+            });
+
+            if (!confirmed) return;
+
             const cur = getItems(currentTarget);
             cur.splice(i, 1);
             setItems(currentTarget, cur);
+            if (editingExpenseIndex === i) resetExpenseFormUI();
             renderExpenseList();
             renderBudget();
             updateSingleTargetTotal(currentTarget);
@@ -285,37 +334,93 @@ function renderExpenseList() {
     });
 }
 
+function startEditExpense(index) {
+    const arr = getItems(currentTarget);
+    const item = arr[index];
+    if (!item) return;
+
+    editingExpenseIndex = index;
+
+    if (currentTarget === 'fixed') {
+        document.getElementById('expense-form-title').textContent = 'Chỉnh sửa chi phí cố định';
+        document.getElementById('fix-deposit').value = String(getDepositPercent(item));
+        document.getElementById('fix-name').value = item.name;
+        document.getElementById('fix-amount').value = formatNumberDots(item.amount);
+        document.getElementById('fix-submit-btn').textContent = '💾 Lưu thay đổi';
+        document.getElementById('fix-cancel-btn').hidden = false;
+    } else {
+        document.getElementById('expense-form-title').textContent = `Chỉnh sửa chi tiêu · ${formatDateShort(parseDate(currentTarget))}`;
+        document.getElementById('flex-name').value = item.name;
+        document.getElementById('flex-amount').value = formatNumberDots(item.amount);
+        document.getElementById('flex-submit-btn').textContent = '💾 Lưu thay đổi';
+        document.getElementById('flex-cancel-btn').hidden = false;
+    }
+
+    focusExpenseForm();
+}
+
 // 4. Cuộn & focus đúng form theo mục đang chọn
 function focusExpenseForm() {
     const formSection = document.getElementById('expense-form-section');
     formSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     const focusId = currentTarget === 'fixed' ? 'fix-name' : 'flex-name';
-
     setTimeout(() => {
         const input = document.getElementById(focusId);
         if (input) input.focus({ preventScroll: true });
     }, 300);
 }
 
-// 5. Thêm chi tiêu
-function addFlexible() {
+// 5. Thêm hoặc Lưu sửa chi tiêu
+async function submitFlexible() {
     const days = getTripDays();
     const targetDay = (currentTarget && currentTarget !== 'fixed') ? currentTarget : days[0];
-    if (!targetDay) { alert('Không có ngày hợp lệ để thêm chi tiêu'); return; }
+    if (!targetDay) {
+        await showModal({
+            icon: '⚠️',
+            variant: 'warning',
+            title: 'Chưa có ngày hợp lệ',
+            message: 'Vui lòng chọn ngày đi và ngày về trên lịch trước khi thêm chi tiêu.',
+            buttons: [{ text: 'Đã hiểu', value: true, variant: 'primary' }]
+        });
+        return;
+    }
 
     const name = document.getElementById('flex-name').value.trim();
-    const amount = Number(document.getElementById('flex-amount').value);
+    const amount = parseNumberDots(document.getElementById('flex-amount').value);
 
-    if (!name) { alert('Vui lòng nhập nội dung chi tiêu'); return; }
-    if (!amount || amount <= 0) { alert('Số tiền phải lớn hơn 0'); return; }
+    if (!name || amount <= 0) {
+        await showModal({
+            icon: '⚠️',
+            variant: 'warning',
+            title: 'Thiếu thông tin',
+            message: 'Vui lòng nhập đầy đủ nội dung chi tiêu và số tiền lớn hơn 0₫.',
+            buttons: [{ text: 'Đã hiểu', value: true, variant: 'primary' }]
+        });
+        return;
+    }
 
     const arr = getItems(targetDay);
-    arr.push({ name, amount, type: 'flexible', category: 'other' });
-    setItems(targetDay, arr);
+    if (editingExpenseIndex >= 0 && arr[editingExpenseIndex]) {
+        arr[editingExpenseIndex] = {
+            ...arr[editingExpenseIndex],
+            name,
+            amount,
+            type: 'flexible'
+        };
+    } else {
+        const stamp = getCurrentTimestamp();
+        arr.push({
+            name,
+            amount,
+            type: 'flexible',
+            createdAt: stamp.ts,
+            timeLabel: stamp.label
+        });
+    }
 
-    document.getElementById('flex-name').value = '';
-    document.getElementById('flex-amount').value = '';
+    setItems(targetDay, arr);
+    resetExpenseFormUI();
 
     if (currentTarget !== targetDay) {
         selectExpenseTarget(targetDay);
@@ -326,20 +431,45 @@ function addFlexible() {
     updateSingleTargetTotal(targetDay);
 }
 
-function addFixed() {
-    const category = document.getElementById('fix-category').value;
+async function submitFixed() {
+    const depositPercent = Number(document.getElementById('fix-deposit').value);
     const name = document.getElementById('fix-name').value.trim();
-    const amount = Number(document.getElementById('fix-amount').value);
+    const amount = parseNumberDots(document.getElementById('fix-amount').value);
 
-    if (!name) { alert('Vui lòng nhập nội dung chi tiêu'); return; }
-    if (!amount || amount <= 0) { alert('Số tiền phải lớn hơn 0'); return; }
+    if (!name || amount <= 0) {
+        await showModal({
+            icon: '⚠️',
+            variant: 'warning',
+            title: 'Thiếu thông tin',
+            message: 'Vui lòng nhập đầy đủ nội dung và tổng số tiền lớn hơn 0₫.',
+            buttons: [{ text: 'Đã hiểu', value: true, variant: 'primary' }]
+        });
+        return;
+    }
 
     const arr = getItems('fixed');
-    arr.push({ name, amount, type: 'fixed', category });
-    setItems('fixed', arr);
+    if (editingExpenseIndex >= 0 && arr[editingExpenseIndex]) {
+        arr[editingExpenseIndex] = {
+            ...arr[editingExpenseIndex],
+            name,
+            amount,
+            type: 'fixed',
+            depositPercent
+        };
+    } else {
+        const stamp = getCurrentTimestamp();
+        arr.push({
+            name,
+            amount,
+            type: 'fixed',
+            depositPercent,
+            createdAt: stamp.ts,
+            timeLabel: stamp.label
+        });
+    }
 
-    document.getElementById('fix-name').value = '';
-    document.getElementById('fix-amount').value = '';
+    setItems('fixed', arr);
+    resetExpenseFormUI();
 
     if (currentTarget !== 'fixed') {
         selectExpenseTarget('fixed');

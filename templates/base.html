@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <meta name="theme-color" content="#315c46">
     <meta name="description" content="Lên kế hoạch chuyến đi Đà Lạt: lịch trình & chi tiêu.">
@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <title>{% block title %}Đà Lạt Trip{% endblock %}</title>
+    <title>{% block title %}TIMELINE{% endblock %}</title>
 
     {% block extra_head %}{% endblock %}
 </head>
@@ -22,8 +22,44 @@
         {% block content %}{% endblock %}
     </div>
 
-    {% block scripts %}{% endblock %}
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI ĐÁY (BOTTOM FOOTER NAV) -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+        <button type="button" class="bottom-nav-item" data-nav="dashboard" onclick="goNav('dashboard')">
+            <span class="bottom-nav-icon">🗓️</span>
+            <span class="bottom-nav-label">Lịch</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-nav="expense" onclick="goNav('expense')">
+            <span class="bottom-nav-icon">💰</span>
+            <span class="bottom-nav-label">Chi tiêu</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-nav="timeline" onclick="goNav('timeline')">
+            <span class="bottom-nav-icon">📍</span>
+            <span class="bottom-nav-label">Timeline</span>
+        </button>
+    </nav>
 
+    <!-- POP-UP MODAL DÙNG CHUNG CHO TOÀN BỘ ỨNG DỤNG -->
+    <div id="global-modal-backdrop" class="modal-backdrop" hidden>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="global-modal-title">
+            <div id="global-modal-badge" class="modal-badge">⚠️</div>
+            <h3 id="global-modal-title" class="modal-title">Thông báo</h3>
+            <p id="global-modal-message" class="modal-message"></p>
+            <div id="global-modal-input-wrap" class="modal-input-wrap" hidden>
+                <input
+                    type="text"
+                    id="global-modal-input"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="0"
+                >
+                <span class="modal-input-suffix">₫</span>
+            </div>
+            <div id="global-modal-actions" class="modal-actions"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/modal.js') }}"></script>
+    {% block scripts %}{% endblock %}
     <script src="{{ url_for('static', filename='js/pwa-register.js') }}"></script>
 
 </body>
