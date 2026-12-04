@@ -172,14 +172,15 @@ body {
 }
 
 .lock-pill-btn.locked {
-    background: #315c46;
-    border-color: #315c46;
+    background: #e03131;
+    border-color: #e03131;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(49, 92, 70, 0.22);
+    box-shadow: 0 4px 12px rgba(224, 49, 49, 0.25);
 }
 
 .lock-pill-btn.locked:hover {
-    background: #274b39;
+    background: #c92a2a;
+    border-color: #c92a2a;
 }
 
 .lock-pill-icon {
@@ -735,6 +736,7 @@ body {
     animation: modalFadeIn 0.18s ease-out;
 }
 
+.modal-card,
 .modal-dialog {
     width: 100%;
     max-width: 390px;
