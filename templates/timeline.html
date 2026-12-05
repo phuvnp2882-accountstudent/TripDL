@@ -4,12 +4,19 @@
 
 {% block content %}
 
-    <header class="page-header">
-        <p class="subtitle">MY TRAVEL JOURNEY</p>
-        <h1>Lịch trình chuyến đi</h1>
-        <p class="description">
-            Chọn ngày để xem và quản lý hoạt động
-        </p>
+    <header class="page-header page-header--flex">
+        <div>
+            <p class="subtitle">MY TRAVEL JOURNEY</p>
+            <h1>Lịch trình chuyến đi</h1>
+            <p class="description">
+                Chọn ngày để xem và quản lý hoạt động
+            </p>
+        </div>
+
+        <button type="button" class="header-action-btn" onclick="triggerExcelImport()">
+            📥 Nhập Excel
+        </button>
+        <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" hidden>
     </header>
 
     <section class="trip-summary">
@@ -55,5 +62,6 @@
             window.TOTAL_DAYS = data.total_days;
         })();
     </script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
 {% endblock %}
