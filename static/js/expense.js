@@ -130,6 +130,13 @@ function renderBudget() {
     remEl.textContent = formatMoney(remaining);
     remEl.style.color = remaining < 0 ? '#ffb4b4' : 'white';
 
+    const remainingAfterDeposit = remaining - totalPending;
+    const remAfterEl = document.getElementById('budget-remaining-after-deposit');
+    if (remAfterEl) {
+        remAfterEl.textContent = formatMoney(remainingAfterDeposit);
+        remAfterEl.style.color = remainingAfterDeposit < 0 ? '#ffb4b4' : 'white';
+    }
+
     const noteEl = document.getElementById('budget-note');
     if (totalPending > 0) {
         noteEl.innerHTML = `* Chưa bao gồm <strong>${formatMoney(totalPending)}</strong> phần còn lại sau cọc.`;

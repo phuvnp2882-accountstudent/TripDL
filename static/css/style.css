@@ -19,7 +19,7 @@ body {
     background: #f4f6f2;
     color: #26352e;
     min-height: 100vh;
-    padding-bottom: calc(108px + env(safe-area-inset-bottom)); /* Chừa không gian cho Bottom Nav + thanh ngang iPhone */
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 [hidden] {
@@ -172,15 +172,14 @@ body {
 }
 
 .lock-pill-btn.locked {
-    background: #e03131;
-    border-color: #e03131;
+    background: #315c46;
+    border-color: #315c46;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(224, 49, 49, 0.25);
+    box-shadow: 0 4px 12px rgba(49, 92, 70, 0.22);
 }
 
 .lock-pill-btn.locked:hover {
-    background: #c92a2a;
-    border-color: #c92a2a;
+    background: #274b39;
 }
 
 .lock-pill-icon {
@@ -553,7 +552,7 @@ body {
     border: 1px solid #dfe7e0;
     border-radius: 9px;
     outline: none;
-    font-size: 16px; /* Quan trọng: >=16px để Safari/Android không auto zoom */
+    font-size: 16px;
     background: white;
     font-family: inherit;
 }
@@ -617,6 +616,17 @@ body {
     display: block;
     font-size: 16px;
     margin-top: 4px;
+}
+
+.budget-row .text-right {
+    text-align: right;
+}
+
+.budget-row--sub {
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .budget-note {
@@ -796,7 +806,7 @@ body {
     padding: 13px 36px 13px 14px;
     border: 1.5px solid #cfe0d5;
     border-radius: 12px;
-    font-size: 18px; /* >= 16px chống zoom */
+    font-size: 18px;
     font-weight: bold;
     color: #315c46;
     text-align: right;
@@ -890,7 +900,7 @@ body {
     gap: 6px;
     max-width: 600px;
     margin: 0 auto;
-    padding: 10px 12px calc(20px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(4px + env(safe-area-inset-bottom));
 }
 
 .bottom-nav-item {
@@ -900,8 +910,8 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 9px 6px;
+    gap: 4px;
+    padding: 7px 6px;
     border-radius: 14px;
     cursor: pointer;
     font-family: inherit;
