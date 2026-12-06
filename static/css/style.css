@@ -532,6 +532,30 @@ body {
     color: #b94c4c;
 }
 
+.btn-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #f4c39a;
+    background: #fff3e6;
+    color: #c2590a;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-map:hover {
+    background: #ffe4c9;
+}
+
+.btn-map:active {
+    transform: scale(0.97);
+}
+
 .empty-activity {
     text-align: center;
     background: white;

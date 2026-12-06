@@ -3,6 +3,7 @@ const activityList = document.getElementById("activity-list");
 const startInput = document.getElementById("start-time");
 const endInput = document.getElementById("end-time");
 const locationInput = document.getElementById("location");
+const mapLinkInput = document.getElementById("map-link");
 
 const saveButton = document.getElementById("save-activity");
 const cancelButton = document.getElementById("cancel-edit");
@@ -58,6 +59,13 @@ function normalizeTime24(raw) {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+function normalizeMapUrl(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    if (/^https?:\/\//i.test(val)) return val;
+    return `https://${val}`;
+}
+
 setup24hInput(startInput);
 setup24hInput(endInput);
 
@@ -94,6 +102,17 @@ function renderActivities() {
         const actions = document.createElement("div");
         actions.className = "activity-actions";
 
+        // Chỉ hiện nút Mở Map khi hoạt động có lưu link Google Maps
+        if (activity.mapLink) {
+            const mapButton = document.createElement("a");
+            mapButton.href = activity.mapLink;
+            mapButton.target = "_blank";
+            mapButton.rel = "noopener noreferrer";
+            mapButton.className = "btn-map";
+            mapButton.textContent = "📍 Mở Map";
+            actions.appendChild(mapButton);
+        }
+
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.className = "btn-edit";
@@ -117,6 +136,7 @@ function clearForm() {
     startInput.value = "";
     endInput.value = "";
     locationInput.value = "";
+    if (mapLinkInput) mapLinkInput.value = "";
 
     editingIndex = -1;
 
@@ -131,6 +151,7 @@ function editActivity(index) {
     startInput.value = activity.start;
     endInput.value = activity.end;
     locationInput.value = activity.location;
+    if (mapLinkInput) mapLinkInput.value = activity.mapLink || "";
 
     editingIndex = index;
 
@@ -169,6 +190,7 @@ saveButton.addEventListener("click", async () => {
     const rawStart = startInput.value.trim();
     const rawEnd = endInput.value.trim();
     const location = locationInput.value.trim();
+    const mapLink = mapLinkInput ? normalizeMapUrl(mapLinkInput.value) : "";
 
     if (!rawStart || !rawEnd || !location) {
         await showModal({
@@ -206,7 +228,7 @@ saveButton.addEventListener("click", async () => {
         return;
     }
 
-    const activity = { start, end, location };
+    const activity = { start, end, location, mapLink };
 
     if (editingIndex === -1) {
         activities.push(activity);

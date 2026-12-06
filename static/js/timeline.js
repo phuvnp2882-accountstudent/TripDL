@@ -92,7 +92,7 @@ function normalizeExcelTime(val) {
     return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
-// Đọc 1 sheet thành danh sách hoạt động { start, end, location }
+// Đọc 1 sheet thành danh sách hoạt động { start, end, location, mapLink }
 function parseSheetActivities(worksheet) {
     const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
     const activities = [];
@@ -103,15 +103,21 @@ function parseSheetActivities(worksheet) {
         const start = normalizeExcelTime(row[0]);
         const end = normalizeExcelTime(row[1]);
         const location = String(row[2] || "").trim();
+        const rawLink = String(row[3] || "").trim();
 
-        // Bỏ qua dòng tiêu đề ("Bắt đầu", "Kết thúc", "Hoạt động") hoặc dòng trống
+        // Bỏ qua dòng tiêu đề ("Bắt đầu", "Kết thúc", "Hoạt động", "Link Map") hoặc dòng trống
         if (idx === 0 && !start && !end) return;
         if (!start || !location) return;
+
+        const mapLink = rawLink
+            ? (/^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`)
+            : "";
 
         activities.push({
             start,
             end: end || start,
-            location
+            location,
+            mapLink
         });
     });
 
