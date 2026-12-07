@@ -77,6 +77,11 @@ def expense():
     )
 
 
+@app.route("/ping")
+def ping():
+    return "OK", 200
+
+
 # ---------------- PWA ----------------
 @app.route("/manifest.json")
 def manifest():
